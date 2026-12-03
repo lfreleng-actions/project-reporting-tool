@@ -115,16 +115,8 @@ jobs:
         run: |
           validation_failed=false
 
-          # SHA1 of empty string - used to detect empty secrets
-          EMPTY_SHA1="da39a3ee5e6b4b0d3255bfef95601890afd80709"
-
           echo "🔐 Secrets Validation"
           echo ""
-
-          # Function to compute SHA1 without trailing newline
-          compute_sha1() {
-            printf "%s" "$1" | sha1sum | awk '{print $1}'
-          }
 
           # Check CLASSIC_READ_ONLY_PAT_TOKEN
           if [ -z "$CLASSIC_READ_ONLY_PAT_TOKEN" ]; then
@@ -132,14 +124,7 @@ jobs:
             echo "❌ CLASSIC_READ_ONLY_PAT_TOKEN: MISSING"
             validation_failed=true
           else
-            token_sha1=$(compute_sha1 "$CLASSIC_READ_ONLY_PAT_TOKEN")
-            if [ "$token_sha1" = "$EMPTY_SHA1" ]; then
-              echo "::error::CLASSIC_READ_ONLY_PAT_TOKEN is empty"
-              echo "❌ CLASSIC_READ_ONLY_PAT_TOKEN: EMPTY"
-              validation_failed=true
-            else
-              echo "✅ CLASSIC_READ_ONLY_PAT_TOKEN: $token_sha1"
-            fi
+            echo "✅ CLASSIC_READ_ONLY_PAT_TOKEN: present"
           fi
 
           # Check LF_GERRIT_INFO_MASTER_SSH_KEY (warning only)
@@ -147,29 +132,23 @@ jobs:
             echo "::warning::LF_GERRIT_INFO_MASTER_SSH_KEY secret not set"
             echo "⚠️  LF_GERRIT_INFO_MASTER_SSH_KEY: MISSING (HTTPS fallback)"
           else
-            ssh_key_sha1=$(compute_sha1 "$LF_GERRIT_INFO_MASTER_SSH_KEY")
-            if [ "$ssh_key_sha1" = "$EMPTY_SHA1" ]; then
-              echo "::warning::LF_GERRIT_INFO_MASTER_SSH_KEY is empty"
-              echo "⚠️  LF_GERRIT_INFO_MASTER_SSH_KEY: EMPTY (HTTPS fallback)"
-            else
-              echo "✅ LF_GERRIT_INFO_MASTER_SSH_KEY: $ssh_key_sha1"
-            fi
+            echo "✅ LF_GERRIT_INFO_MASTER_SSH_KEY: present"
           fi
 
           # Write summary
           {
             echo "### 🔐 Secrets Validation"
             echo ""
-            if [ -n "$CLASSIC_READ_ONLY_PAT_TOKEN" ] && [ "${token_sha1:-$EMPTY_SHA1}" != "$EMPTY_SHA1" ]; then
-              echo "- ✅ **CLASSIC_READ_ONLY_PAT_TOKEN:** \`${token_sha1}\`"
+            if [ -n "$CLASSIC_READ_ONLY_PAT_TOKEN" ]; then
+              echo "- ✅ **CLASSIC_READ_ONLY_PAT_TOKEN:** present"
             else
-              echo "- ❌ **CLASSIC_READ_ONLY_PAT_TOKEN:** MISSING or EMPTY"
+              echo "- ❌ **CLASSIC_READ_ONLY_PAT_TOKEN:** MISSING"
             fi
 
-            if [ -n "$LF_GERRIT_INFO_MASTER_SSH_KEY" ] && [ "${ssh_key_sha1:-$EMPTY_SHA1}" != "$EMPTY_SHA1" ]; then
-              echo "- ✅ **LF_GERRIT_INFO_MASTER_SSH_KEY:** \`${ssh_key_sha1}\`"
+            if [ -n "$LF_GERRIT_INFO_MASTER_SSH_KEY" ]; then
+              echo "- ✅ **LF_GERRIT_INFO_MASTER_SSH_KEY:** present"
             else
-              echo "- ⚠️ **LF_GERRIT_INFO_MASTER_SSH_KEY:** MISSING or EMPTY (HTTPS fallback)"
+              echo "- ⚠️ **LF_GERRIT_INFO_MASTER_SSH_KEY:** MISSING (HTTPS fallback)"
             fi
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
