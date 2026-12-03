@@ -133,11 +133,14 @@ class ConfigValidator:
                 return "Add 'schema_version: \"1.2.0\"' to your configuration"
             elif missing == "project":
                 return "Add 'project: your-project-name' to your configuration"
-        elif error.validator == "additionalProperties":
-            # Find which property is not allowed
-            if hasattr(error, "message") and "'" in error.message:
-                extra_prop = _extract_quoted(error.message)
-                return f"Remove '{extra_prop}' or check for typos in property name"
+        elif (
+            error.validator == "additionalProperties"
+            and hasattr(error, "message")
+            and "'" in error.message
+        ):
+            # Name the property that is not allowed
+            extra_prop = _extract_quoted(error.message)
+            return f"Remove '{extra_prop}' or check for typos in property name"
 
         return None
 
