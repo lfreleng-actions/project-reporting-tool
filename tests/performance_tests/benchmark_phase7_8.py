@@ -121,7 +121,7 @@ def benchmark_report_generation(iterations: int = 10) -> dict[str, list[float]]:
     return results
 
 
-def benchmark_concurrent_rendering(concurrency_levels: list[int] = None) -> dict[int, float]:
+def benchmark_concurrent_rendering(concurrency_levels: list[int] | None = None) -> dict[int, float]:
     """
     Benchmark concurrent rendering throughput.
 
@@ -201,7 +201,7 @@ def benchmark_theme_switching(iterations: int = 100) -> float:
     return avg_time
 
 
-def benchmark_adaptive_pool(task_counts: list[int] = None) -> dict[int, float]:
+def benchmark_adaptive_pool(task_counts: list[int] | None = None) -> dict[int, float]:
     """
     Benchmark adaptive thread pool performance.
 
@@ -232,18 +232,16 @@ def benchmark_adaptive_pool(task_counts: list[int] = None) -> dict[int, float]:
         )
 
         start = time.perf_counter()
-        pool.start()
+        with pool:
+            futures = []
+            for i in range(count):
+                future = pool.submit(dummy_task, i)
+                futures.append(future)
 
-        futures = []
-        for i in range(count):
-            future = pool.submit(dummy_task, i)
-            futures.append(future)
+            # Wait for all tasks
+            for future in futures:
+                future.result()
 
-        # Wait for all tasks
-        for future in futures:
-            future.result()
-
-        pool.stop()
         elapsed = time.perf_counter() - start
 
         results[count] = elapsed

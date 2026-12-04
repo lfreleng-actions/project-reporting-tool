@@ -14,8 +14,8 @@ import shutil
 import statistics
 import tempfile
 import time
-from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -81,38 +81,47 @@ def create_test_dataset(temp_dir: Path, num_projects: int, yaml_template: str):
     return info_master
 
 
-def create_git_metrics(num_projects: int) -> list[RepositoryMetrics]:
-    """Create sample Git metrics for performance testing."""
-    pytest.skip("This function uses outdated AuthorMetrics/RepositoryMetrics API - needs update")
+def create_git_metrics(num_projects: int) -> list[dict[str, Any]]:
+    """Create sample Git metrics, shaped as GitDataCollector output."""
     metrics = []
-    now = datetime.now()
 
     for i in range(num_projects):
-        # Create 2-3 authors per project
+        repo_name = f"repo-{i}-1"
+
+        # Two authors per repository: the project's developer and lead
         authors = []
-        for j in range(2):
-            days_since_commit = (i + j * 100) % 1500
+        for j, (name, email) in enumerate(
+            [(f"Dev {i}", f"dev{i}@example.com"), (f"Lead {i}", f"lead{i}@example.com")]
+        ):
+            added = 1000 + ((i + j) % 5000)
+            removed = 500 + ((i + j) % 2000)
             author = AuthorMetrics(
-                name=f"Dev {i}" if j == 0 else f"Lead {i}",
-                email=f"dev{i}@example.com" if j == 0 else f"lead{i}@example.com",
-                commits=50 + (i % 100),
-                lines_added=1000 + (i % 5000),
-                lines_removed=500 + (i % 2000),
-                first_seen=now - timedelta(days=800),
-                last_seen=now - timedelta(days=days_since_commit),
+                name=name,
+                email=email,
+                commits={"1y": 50 + (i % 100)},
+                lines_added={"1y": added},
+                lines_removed={"1y": removed},
+                lines_net={"1y": added - removed},
             )
-            authors.append(author)
+            authors.append(author.to_dict())
 
         repo_metric = RepositoryMetrics(
-            repo_name=f"repo-{i:04d}-1",
-            gerrit_project=f"gerrit.example.org/project-{i:04d}",
+            gerrit_project=repo_name,
+            gerrit_host="gerrit.example.org",
+            gerrit_url=f"https://gerrit.example.org/{repo_name}",
+            local_path=f"/tmp/{repo_name}",
+            days_since_last_commit=i % 1500,
+            has_any_commits=True,
+            total_commits_ever=100 + (i % 200),
             authors=authors,
-            total_commits=100 + (i % 200),
-            total_contributors=len(authors),
-            first_seen=now - timedelta(days=800),
-            last_seen=now - timedelta(days=(i % 1500)),
         )
-        metrics.append(repo_metric)
+        metrics.append(
+            {
+                "repository": repo_metric.to_dict(),
+                "authors": {author["email"]: author for author in authors},
+                "errors": [],
+            }
+        )
 
     return metrics
 
@@ -228,20 +237,23 @@ class TestEnrichmentPerformance:
 
             projects = [ProjectInfo.from_dict(p) for p in result["projects"]]
 
-            enricher = InfoYamlEnricher(git_metrics, base_config)
+            enricher = InfoYamlEnricher(
+                activity_windows=base_config["info_yaml"]["activity_windows"],
+                validate_urls=False,
+            )
 
             # Warmup
-            _ = enricher.enrich_projects(projects)
+            _ = enricher.enrich_projects(projects, git_metrics)
 
             # Benchmark
             times = []
             for _ in range(3):
                 start = time.perf_counter()
-                enriched = enricher.enrich_projects(projects)
+                enriched = enricher.enrich_projects(projects, git_metrics)
                 elapsed = time.perf_counter() - start
                 times.append(elapsed)
 
-                assert len(enriched) == num_projects
+                assert len(enriched) == len(projects)
 
             avg_time = statistics.mean(times)
             per_project = avg_time / num_projects
@@ -273,13 +285,16 @@ class TestEnrichmentPerformance:
 
             projects = [ProjectInfo.from_dict(p) for p in result["projects"]]
 
-            enricher = InfoYamlEnricher(git_metrics, base_config)
+            enricher = InfoYamlEnricher(
+                activity_windows=base_config["info_yaml"]["activity_windows"],
+                validate_urls=False,
+            )
 
             start = time.perf_counter()
-            enriched = enricher.enrich_projects(projects)
+            enriched = enricher.enrich_projects(projects, git_metrics)
             elapsed = time.perf_counter() - start
 
-            assert len(enriched) == num_projects
+            assert len(enriched) == len(projects)
             assert elapsed < 60.0, f"Large dataset enrichment too slow: {elapsed:.2f}s"
 
             # Verify enrichment occurred
@@ -398,8 +413,11 @@ class TestEndToEndPerformance:
 
             # Enrichment
             start = time.perf_counter()
-            enricher = InfoYamlEnricher(git_metrics, base_config)
-            enriched = enricher.enrich_projects(projects)
+            enricher = InfoYamlEnricher(
+                activity_windows=base_config["info_yaml"]["activity_windows"],
+                validate_urls=False,
+            )
+            enriched = enricher.enrich_projects(projects, git_metrics)
             enrichment_time = time.perf_counter() - start
 
             # Rendering
@@ -411,8 +429,9 @@ class TestEndToEndPerformance:
             total_time = time.perf_counter() - start_total
 
             # Assertions
-            assert len(projects) == num_projects
-            assert len(enriched) == num_projects
+            # Archived projects are excluded by default
+            assert len(projects) >= num_projects * 0.7
+            assert len(enriched) == len(projects)
             assert len(markdown) > 0
 
             # Performance requirements
@@ -464,8 +483,11 @@ class TestEndToEndPerformance:
 
             # Enrichment
             start = time.perf_counter()
-            enricher = InfoYamlEnricher(git_metrics, base_config)
-            enriched = enricher.enrich_projects(projects)
+            enricher = InfoYamlEnricher(
+                activity_windows=base_config["info_yaml"]["activity_windows"],
+                validate_urls=False,
+            )
+            enriched = enricher.enrich_projects(projects, git_metrics)
             enrichment_time = time.perf_counter() - start
             enriched_count = sum(1 for p in enriched if p.has_git_data)
             print(f"Enrichment:  {enrichment_time:.2f}s ({enriched_count} enriched)")
@@ -484,8 +506,9 @@ class TestEndToEndPerformance:
             print(f"{'=' * 60}\n")
 
             # Assertions
-            assert len(projects) == num_projects
-            assert len(enriched) == num_projects
+            # Archived projects are excluded by default
+            assert len(projects) >= num_projects * 0.7
+            assert len(enriched) == len(projects)
             assert len(markdown) > 0
             assert total_time < 120.0, f"Large pipeline too slow: {total_time:.2f}s"
 
@@ -521,8 +544,11 @@ class TestMemoryUsage:
 
             projects = [ProjectInfo.from_dict(p) for p in result["projects"]]
 
-            enricher = InfoYamlEnricher(git_metrics, base_config)
-            enriched = enricher.enrich_projects(projects)
+            enricher = InfoYamlEnricher(
+                activity_windows=base_config["info_yaml"]["activity_windows"],
+                validate_urls=False,
+            )
+            enriched = enricher.enrich_projects(projects, git_metrics)
 
             renderer = InfoYamlRenderer()
             _markdown = renderer.render_full_report_markdown(enriched)
@@ -638,9 +664,12 @@ class TestBenchmarkSuite:
                 collection_time = time.perf_counter() - start
 
                 # Enrichment
-                enricher = InfoYamlEnricher(git_metrics, base_config)
+                enricher = InfoYamlEnricher(
+                    activity_windows=base_config["info_yaml"]["activity_windows"],
+                    validate_urls=False,
+                )
                 start = time.perf_counter()
-                enriched = enricher.enrich_projects(projects)
+                enriched = enricher.enrich_projects(projects, git_metrics)
                 enrichment_time = time.perf_counter() - start
 
                 # Rendering
