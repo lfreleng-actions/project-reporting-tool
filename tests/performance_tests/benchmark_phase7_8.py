@@ -88,7 +88,12 @@ def benchmark_report_generation(iterations: int = 10) -> dict[str, list[float]]:
         Dictionary of format -> list of times
     """
     logger = logging.getLogger("benchmark")
-    results = {"markdown": [], "html_default": [], "html_dark": [], "html_minimal": []}
+    results: dict[str, Any] = {
+        "markdown": [],
+        "html_default": [],
+        "html_dark": [],
+        "html_minimal": [],
+    }
 
     print(f"\n{'=' * 60}")
     print(f"Benchmarking Report Generation ({iterations} iterations)")
@@ -96,7 +101,7 @@ def benchmark_report_generation(iterations: int = 10) -> dict[str, list[float]]:
 
     # Benchmark Markdown rendering
     print("\nTesting Markdown rendering...")
-    config = {"render": {}}
+    config: dict[str, Any] = {"render": {}}
     for i in range(iterations):
         renderer = ModernReportRenderer(config, logger)
         start = time.perf_counter()
@@ -343,7 +348,7 @@ def main():
     print("  - Phase 8: Renderer Modernization")
     print("\nStarting benchmarks...\n")
 
-    results = {}
+    results: dict[str, Any] = {}
 
     try:
         # Run benchmarks

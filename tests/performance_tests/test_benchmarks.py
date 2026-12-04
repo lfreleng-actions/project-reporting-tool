@@ -323,7 +323,7 @@ class TestIntegratedBenchmarks:
 
         def cached_processor(item: dict) -> dict:
             cache_key = CacheKey.repository("owner", item["name"])
-            cached = cache.get(cache_key)
+            cached: dict | None = cache.get(cache_key)
             if cached:
                 return cached
 

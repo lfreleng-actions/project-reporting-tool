@@ -245,7 +245,7 @@ class TestDataTransformationProperties:
     def test_grouping_preserves_total_count(self, values):
         """Property: Grouping elements preserves total count."""
         # Group by value mod 10
-        groups = {}
+        groups: dict[int, list[int]] = {}
         for v in values:
             key = v % 10
             if key not in groups:
@@ -520,7 +520,7 @@ class TestAggregationTransformationProperties:
         total_sum = sum(all_values)
 
         # Sum by key
-        result = {}
+        result: dict[str, int] = {}
         for d in dict_list:
             for k, v in d.items():
                 result[k] = result.get(k, 0) + v
