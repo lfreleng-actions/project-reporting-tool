@@ -37,7 +37,6 @@ def _collector() -> _CommitMetricsMixin:
 class TestGitLogUnparseableDate:
     """A header whose date cannot be parsed is skipped, not merged."""
 
-    @pytest.mark.xfail(strict=True, reason="header with a bad date duplicates the commit before it")
     def test_bad_date_header_does_not_duplicate_previous_commit(self):
         output = "\n".join(
             [

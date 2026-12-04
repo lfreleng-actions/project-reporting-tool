@@ -167,6 +167,9 @@ class _CommitMetricsMixin(_CollectorState):
                     self.logger.warning(
                         f"Invalid date format in {repo_name}: {parts[1] if len(parts) > 1 else 'unknown'} - {e}"
                     )
+                    # The previous commit is already saved; drop this
+                    # one and its numstat lines rather than merging them.
+                    current_commit = None
                     continue
 
                 current_commit = {
