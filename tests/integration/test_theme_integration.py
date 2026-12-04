@@ -13,6 +13,7 @@ Phase: 8 - Renderer Modernization - Day 5
 import json
 import logging
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -200,7 +201,7 @@ class TestThemeSystemIntegration:
 
     def test_render_html_without_theme_config(self, logger):
         """Test HTML rendering without theme in config (should default)."""
-        config = {"render": {}}
+        config: dict[str, Any] = {"render": {}}
         renderer = ModernReportRenderer(config, logger)
 
         html = renderer.render_html(SAMPLE_REPORT_DATA)
@@ -371,7 +372,7 @@ class TestBackwardCompatibility:
 
     def test_renderer_without_theme_config(self, logger):
         """Test renderer works without theme in config (backward compat)."""
-        config = {}  # No render section at all
+        config: dict[str, Any] = {}  # No render section at all
         renderer = ModernReportRenderer(config, logger)
 
         html = renderer.render_html(SAMPLE_REPORT_DATA)

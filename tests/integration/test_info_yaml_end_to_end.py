@@ -13,6 +13,7 @@ Phase 5: Comprehensive Testing
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 from utils.assertions import assert_host_in_collection, assert_host_in_text
@@ -650,7 +651,7 @@ class TestEndToEndRealWorldScenarios:
         projects = [ProjectInfo.from_dict(p) for p in result["projects"]]
 
         # Group by server
-        servers = {}
+        servers: dict[str, Any] = {}
         for project in projects:
             if project.gerrit_server not in servers:
                 servers[project.gerrit_server] = []

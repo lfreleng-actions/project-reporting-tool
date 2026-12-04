@@ -14,6 +14,7 @@ Tests the integration of API clients with real-world scenarios including:
 
 import time
 from datetime import datetime, timedelta
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
@@ -312,7 +313,7 @@ class TestAPICaching:
     def test_cache_hit(self):
         """Test that cached responses are returned on subsequent calls."""
         mock_client = Mock()
-        cache = {}
+        cache: dict[str, Any] = {}
 
         def cached_get(key):
             if key in cache:
@@ -333,7 +334,7 @@ class TestAPICaching:
 
     def test_cache_expiration(self):
         """Test that cache entries expire after TTL."""
-        cache = {}
+        cache: dict[str, Any] = {}
         ttl = 0.2  # 200ms TTL
 
         class CachedClient:
