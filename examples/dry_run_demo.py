@@ -18,40 +18,31 @@ Phase 9: CLI & UX Improvements
 import sys
 from pathlib import Path
 
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
-from lf_releng_project_reporting.cli.validation import dry_run, DryRunValidator
+# Add src to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+
+from lf_releng_project_reporting.cli.validation import DryRunValidator, dry_run
 
 
 def demo_valid_config():
     """Demonstrate dry run with valid configuration."""
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DEMO 1: Valid Configuration")
-    print("="*70)
+    print("=" * 70)
 
     config = {
-        'project': {
-            'name': 'example-project'
-        },
-        'paths': {
-            'repos': '.'
-        },
-        'output': {
-            'dir': '/tmp/example-output'
-        },
-        'api': {
-            'github': {
-                'token': 'ghp_example1234567890123456789012345678',
-                'url': 'https://api.github.com'
+        "project": {"name": "example-project"},
+        "paths": {"repos": "."},
+        "output": {"dir": "/tmp/example-output"},
+        "api": {
+            "github": {
+                "token": "ghp_example1234567890123456789012345678",
+                "url": "https://api.github.com",
             },
-            'gerrit': {
-                'auth': 'user:pass'
-            }
+            "gerrit": {"auth": "user:pass"},
         },
-        'cache': {
-            'enabled': False
-        }
+        "cache": {"enabled": False},
     }
 
     exit_code = dry_run(config, skip_network=True)
@@ -60,14 +51,14 @@ def demo_valid_config():
 
 def demo_invalid_config():
     """Demonstrate dry run with invalid configuration."""
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DEMO 2: Invalid Configuration (Missing Fields)")
-    print("="*70)
+    print("=" * 70)
 
     config = {
-        'project': {},  # Missing name
-        'paths': {},    # Missing repos
-        'output': {}    # Missing dir
+        "project": {},  # Missing name
+        "paths": {},  # Missing repos
+        "output": {},  # Missing dir
     }
 
     exit_code = dry_run(config, skip_network=True)
@@ -76,24 +67,18 @@ def demo_invalid_config():
 
 def demo_warnings():
     """Demonstrate dry run with warnings."""
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DEMO 3: Configuration with Warnings")
-    print("="*70)
+    print("=" * 70)
 
     config = {
-        'project': {
-            'name': 'test-project'
+        "project": {"name": "test-project"},
+        "paths": {
+            "repos": "/tmp"  # Exists but no repos
         },
-        'paths': {
-            'repos': '/tmp'  # Exists but no repos
-        },
-        'output': {
-            'dir': '/tmp/output'
-        },
-        'api': {},  # No credentials (warning, not error)
-        'cache': {
-            'enabled': False
-        }
+        "output": {"dir": "/tmp/output"},
+        "api": {},  # No credentials (warning, not error)
+        "cache": {"enabled": False},
     }
 
     exit_code = dry_run(config, skip_network=True)
@@ -102,16 +87,16 @@ def demo_warnings():
 
 def demo_advanced_usage():
     """Demonstrate advanced validator usage."""
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DEMO 4: Advanced Validator Usage")
-    print("="*70)
+    print("=" * 70)
 
     config = {
-        'project': {'name': 'advanced-demo'},
-        'paths': {'repos': '.'},
-        'output': {'dir': '/tmp/output'},
-        'api': {},
-        'cache': {'enabled': False}
+        "project": {"name": "advanced-demo"},
+        "paths": {"repos": "."},
+        "output": {"dir": "/tmp/output"},
+        "api": {},
+        "cache": {"enabled": False},
     }
 
     # Create validator
@@ -124,11 +109,11 @@ def demo_advanced_usage():
     print("\nCustom Result Processing:")
     print("-" * 70)
 
-    errors = [r for r in results if not r.passed and r.severity == 'error']
-    warnings = [r for r in results if r.severity == 'warning']
-    successes = [r for r in results if r.passed and r.severity not in ['warning', 'info']]
+    errors = [r for r in results if not r.passed and r.severity == "error"]
+    warnings = [r for r in results if r.severity == "warning"]
+    successes = [r for r in results if r.passed and r.severity not in ["warning", "info"]]
 
-    print(f"\nSummary:")
+    print("\nSummary:")
     print(f"  Total checks: {len(results)}")
     print(f"  Errors: {len(errors)}")
     print(f"  Warnings: {len(warnings)}")
@@ -139,9 +124,9 @@ def demo_advanced_usage():
         if errors[0].suggestion:
             print(f"Suggestion: {errors[0].suggestion}")
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("Full validation output:")
-    print("="*70)
+    print("=" * 70)
     validator.print_results(results)
 
     return 0 if success else 1
@@ -149,28 +134,28 @@ def demo_advanced_usage():
 
 def demo_project_name_validation():
     """Demonstrate project name validation edge cases."""
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DEMO 5: Project Name Validation")
-    print("="*70)
+    print("=" * 70)
 
     test_cases = [
-        ('valid-project', True, "Valid: alphanumeric and dashes"),
-        ('', False, "Invalid: empty name"),
-        ('a' * 101, False, "Invalid: too long (>100 chars)"),
-        ('test/project', False, "Invalid: contains slash"),
-        ('test:project', False, "Invalid: contains colon"),
+        ("valid-project", True, "Valid: alphanumeric and dashes"),
+        ("", False, "Invalid: empty name"),
+        ("a" * 101, False, "Invalid: too long (>100 chars)"),
+        ("test/project", False, "Invalid: contains slash"),
+        ("test:project", False, "Invalid: contains colon"),
     ]
 
-    for name, should_pass, description in test_cases:
+    for name, _should_pass, description in test_cases:
         print(f"\n{description}")
         print(f"Project name: '{name[:50]}{'...' if len(name) > 50 else ''}'")
 
         config = {
-            'project': {'name': name},
-            'paths': {'repos': '.'},
-            'output': {'dir': '/tmp/output'},
-            'api': {},
-            'cache': {'enabled': False}
+            "project": {"name": name},
+            "paths": {"repos": "."},
+            "output": {"dir": "/tmp/output"},
+            "api": {},
+            "cache": {"enabled": False},
         }
 
         validator = DryRunValidator(config)
@@ -190,22 +175,20 @@ def main():
 
     parser = argparse.ArgumentParser(description="Dry run validation demonstration")
     parser.add_argument(
-        '--skip-network',
-        action='store_true',
-        help='Skip network connectivity checks'
+        "--skip-network", action="store_true", help="Skip network connectivity checks"
     )
     parser.add_argument(
-        '--demo',
+        "--demo",
         type=int,
         choices=[1, 2, 3, 4, 5],
-        help='Run specific demo (1-5), or all if not specified'
+        help="Run specific demo (1-5), or all if not specified",
     )
 
     args = parser.parse_args()
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DRY RUN VALIDATION DEMONSTRATION")
-    print("="*70)
+    print("=" * 70)
     print("\nThis script demonstrates the dry run validation feature.")
     print("It shows various validation scenarios and output formats.")
 
@@ -225,13 +208,13 @@ def main():
                 break
     else:
         # Run all demos
-        for num, demo_func in demos:
+        for _num, demo_func in demos:
             demo_func()
             print()  # Extra spacing between demos
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("DEMONSTRATION COMPLETE")
-    print("="*70)
+    print("=" * 70)
     print("\nKey Features Demonstrated:")
     print("  ✓ Configuration structure validation")
     print("  ✓ Required field checking")
@@ -250,5 +233,5 @@ def main():
     print()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
