@@ -15,6 +15,8 @@ Target: 95%+ coverage for context.py (from 92.59%)
 Phase: 12, Step 4, Task 1.4
 """
 
+from typing import Any
+
 import pytest
 
 from lf_releng_project_reporting.rendering.context import RenderContext
@@ -227,7 +229,7 @@ class TestProjectContext:
 
     def test_project_context_defaults(self, minimal_config):
         """Test default values when metadata missing."""
-        data = {"repositories": []}
+        data: dict[str, Any] = {"repositories": []}
         context = RenderContext(data, minimal_config)
         result = context.build()
 
@@ -661,7 +663,7 @@ class TestContextEdgeCases:
 
     def test_empty_repositories_list(self, minimal_config):
         """Test with empty repositories list."""
-        data = {"repositories": [], "summaries": {}}
+        data: dict[str, Any] = {"repositories": [], "summaries": {}}
         context = RenderContext(data, minimal_config)
         result = context.build()
 
@@ -670,7 +672,7 @@ class TestContextEdgeCases:
 
     def test_missing_metadata(self, minimal_config):
         """Test handling when metadata is missing."""
-        data = {"repositories": []}
+        data: dict[str, Any] = {"repositories": []}
         context = RenderContext(data, minimal_config)
         result = context.build()
 
@@ -1026,7 +1028,7 @@ class TestRenderContextConfigTOC:
 
     def test_config_table_of_contents_default_true(self, minimal_data):
         """Test that table_of_contents defaults to True when not specified."""
-        config = {"render": {}}
+        config: dict[str, Any] = {"render": {}}
         context = RenderContext(minimal_data, config)
         result = context.build()
 
@@ -1050,7 +1052,7 @@ class TestRenderContextConfigTOC:
 
     def test_config_table_of_contents_no_render_section(self, minimal_data):
         """Test that table_of_contents defaults to True with no render section."""
-        config = {}
+        config: dict[str, Any] = {}
         context = RenderContext(minimal_data, config)
         result = context.build()
 

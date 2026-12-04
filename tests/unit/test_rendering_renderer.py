@@ -20,6 +20,7 @@ import logging
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
@@ -298,7 +299,7 @@ class TestModernReportRendererInit:
 
     def test_init_basic(self, mock_logger):
         """Test basic initialization."""
-        config = {}
+        config: dict[str, Any] = {}
 
         renderer = ModernReportRenderer(config, mock_logger)
 
@@ -317,7 +318,7 @@ class TestModernReportRendererInit:
 
     def test_init_default_theme(self, mock_logger):
         """Test that default theme is used when not specified."""
-        config = {}
+        config: dict[str, Any] = {}
 
         renderer = ModernReportRenderer(config, mock_logger)
 
@@ -336,7 +337,7 @@ class TestModernReportRendererInit:
 
     def test_init_template_dir_missing(self, mock_logger):
         """Test error when template directory doesn't exist."""
-        config = {}
+        config: dict[str, Any] = {}
 
         with patch("pathlib.Path.exists", return_value=False):
             with pytest.raises(FileNotFoundError) as exc_info:
@@ -350,7 +351,7 @@ class TestModernReportRendererMarkdown:
 
     def test_render_markdown_basic(self, mock_logger, sample_data):
         """Test basic markdown rendering."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         result = renderer.render_markdown(sample_data)
@@ -360,7 +361,7 @@ class TestModernReportRendererMarkdown:
 
     def test_render_markdown_logs_start(self, mock_logger, sample_data):
         """Test that markdown rendering logs start."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         renderer.render_markdown(sample_data)
@@ -371,7 +372,7 @@ class TestModernReportRendererMarkdown:
 
     def test_render_markdown_logs_complete(self, mock_logger, sample_data):
         """Test that markdown rendering logs completion."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         renderer.render_markdown(sample_data)
@@ -382,7 +383,7 @@ class TestModernReportRendererMarkdown:
 
     def test_render_markdown_empty_data(self, mock_logger):
         """Test rendering with empty data."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         data = {"project": "empty", "repositories": []}
@@ -392,7 +393,7 @@ class TestModernReportRendererMarkdown:
 
     def test_render_markdown_error_handling(self, mock_logger, sample_data):
         """Test error handling in markdown rendering."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         # Mock template_renderer to raise error
@@ -407,7 +408,7 @@ class TestModernReportRendererMarkdown:
 
     def test_render_markdown_builds_context(self, mock_logger, sample_data):
         """Test that render_markdown builds proper context."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         with patch.object(renderer.template_renderer, "render") as mock_render:
@@ -427,7 +428,7 @@ class TestModernReportRendererHTML:
 
     def test_render_html_basic(self, mock_logger, sample_data):
         """Test basic HTML rendering."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         result = renderer.render_html(sample_data)
@@ -437,7 +438,7 @@ class TestModernReportRendererHTML:
 
     def test_render_html_logs_start(self, mock_logger, sample_data):
         """Test that HTML rendering logs start."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         renderer.render_html(sample_data)
@@ -448,7 +449,7 @@ class TestModernReportRendererHTML:
 
     def test_render_html_logs_complete(self, mock_logger, sample_data):
         """Test that HTML rendering logs completion."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         renderer.render_html(sample_data)
@@ -459,7 +460,7 @@ class TestModernReportRendererHTML:
 
     def test_render_html_empty_data(self, mock_logger):
         """Test HTML rendering with empty data."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         data = {"project": "empty", "repositories": []}
@@ -469,7 +470,7 @@ class TestModernReportRendererHTML:
 
     def test_render_html_error_handling(self, mock_logger, sample_data):
         """Test error handling in HTML rendering."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         # Mock template_renderer to raise error
@@ -484,7 +485,7 @@ class TestModernReportRendererHTML:
 
     def test_render_html_builds_context(self, mock_logger, sample_data):
         """Test that render_html builds proper context."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         with patch.object(renderer.template_renderer, "render") as mock_render:
@@ -504,7 +505,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_markdown_report_creates_file(self, mock_logger, sample_data, tmp_path):
         """Test that render_markdown_report creates output file."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         output_path = tmp_path / "report.md"
@@ -516,7 +517,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_markdown_report_creates_parent_dirs(self, mock_logger, sample_data, tmp_path):
         """Test that parent directories are created."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         output_path = tmp_path / "subdir" / "nested" / "report.md"
@@ -527,7 +528,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_markdown_report_logs_output(self, mock_logger, sample_data, tmp_path):
         """Test that output file path is logged."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         output_path = tmp_path / "report.md"
@@ -539,7 +540,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_html_report_creates_file(self, mock_logger, sample_data, tmp_path):
         """Test that render_html_report creates output file."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         output_path = tmp_path / "report.html"
@@ -551,7 +552,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_html_report_creates_parent_dirs(self, mock_logger, sample_data, tmp_path):
         """Test that parent directories are created for HTML."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         output_path = tmp_path / "subdir" / "nested" / "report.html"
@@ -562,7 +563,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_html_report_logs_output(self, mock_logger, sample_data, tmp_path):
         """Test that HTML output file path is logged."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         output_path = tmp_path / "report.html"
@@ -574,7 +575,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_markdown_report_utf8_encoding(self, mock_logger, tmp_path):
         """Test that files are written with UTF-8 encoding."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         data = {"project": "test-émojis-™", "repositories": []}
@@ -588,7 +589,7 @@ class TestModernReportRendererFileOutput:
 
     def test_render_html_report_utf8_encoding(self, mock_logger, tmp_path):
         """Test that HTML files are written with UTF-8 encoding."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         data = {"project": "test-émojis-™", "repositories": []}
@@ -606,7 +607,7 @@ class TestModernReportRendererTheme:
 
     def test_get_theme_path_default(self, mock_logger):
         """Test getting default theme path."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         theme_path = renderer.get_theme_path()
@@ -647,7 +648,7 @@ class TestRendererIntegration:
 
     def test_full_markdown_pipeline(self, mock_logger, sample_data):
         """Test complete markdown rendering pipeline."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         # Should render without errors
@@ -658,7 +659,7 @@ class TestRendererIntegration:
 
     def test_full_html_pipeline(self, mock_logger, sample_data):
         """Test complete HTML rendering pipeline."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         # Should render without errors
@@ -669,7 +670,7 @@ class TestRendererIntegration:
 
     def test_multiple_renders_same_renderer(self, mock_logger, sample_data):
         """Test that same renderer can be used multiple times."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         result1 = renderer.render_markdown(sample_data)
@@ -680,7 +681,7 @@ class TestRendererIntegration:
 
     def test_markdown_and_html_from_same_data(self, mock_logger, sample_data):
         """Test rendering both formats from same data."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         markdown = renderer.render_markdown(sample_data)
@@ -730,7 +731,7 @@ class TestRendererErrorHandling:
 
     def test_modern_renderer_handles_context_errors(self, mock_logger):
         """Test that context building errors are handled."""
-        config = {}
+        config: dict[str, Any] = {}
         renderer = ModernReportRenderer(config, mock_logger)
 
         # Invalid data that might cause context building to fail

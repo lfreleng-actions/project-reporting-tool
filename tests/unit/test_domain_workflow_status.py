@@ -237,7 +237,7 @@ class TestWorkflowStatusDictConversion:
 
     def test_from_dict_defaults(self):
         """from_dict should use defaults for missing fields."""
-        data = {}
+        data: dict[str, Any] = {}
         status = WorkflowStatus.from_dict(data)
 
         assert status.has_github_actions is False
