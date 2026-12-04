@@ -112,7 +112,7 @@ repos:
     hooks:
       - id: basedpyright
         args: ['--level', 'error']
-        files: ^src/
+        files: ^(src|tests|scripts|examples)/.+\.py$
         # NOTE: runtime deps are not installed as additional_dependencies
         # because the combined wheel set exceeds pre-commit.ci's 250 MiB
         # tier limit. Third-party import resolution is instead suppressed
