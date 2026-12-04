@@ -19,6 +19,7 @@ These tests verify:
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -83,7 +84,7 @@ class TestAPIStatisticsWiring:
 
     def test_feature_registry_accepts_api_stats(self):
         """Test that FeatureRegistry accepts and stores api_stats parameter."""
-        config = {"features": {"enabled": []}}
+        config: dict[str, Any] = {"features": {"enabled": []}}
         logger = MagicMock()
         api_stats = APIStatistics()
 

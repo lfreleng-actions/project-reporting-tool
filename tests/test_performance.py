@@ -656,5 +656,6 @@ class TestEdgeCases:
             raise RuntimeError("Test error")
 
         # Operation should still be recorded
-        assert len(profiler.operations) == 1
+        # Reached via pytest.raises; mypy flags it only when pytest is absent.
+        assert len(profiler.operations) == 1  # type: ignore[unreachable, unused-ignore]
         assert profiler.operations[0].success is False

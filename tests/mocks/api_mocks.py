@@ -390,9 +390,9 @@ class MockGitRepository:
             repo_path: Path to the mock repository
         """
         self.repo_path = repo_path
-        self.commits = []
+        self.commits: list[dict[str, Any]] = []
         self.branches = ["main"]
-        self.tags = []
+        self.tags: list[dict[str, str]] = []
 
     def add_commit(self, sha: str, author: str, date: str, message: str, files_changed: int = 1):
         """

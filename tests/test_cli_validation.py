@@ -19,6 +19,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 from lf_releng_project_reporting.cli.validation import (
@@ -73,7 +74,7 @@ class TestDryRunValidator(unittest.TestCase):
         sample_repo.mkdir()
         (sample_repo / ".git").mkdir()
 
-        self.valid_config = {
+        self.valid_config: dict[str, Any] = {
             "project": {"name": "test-project"},
             "paths": {"repos": str(self.repos_dir)},
             "output": {"dir": str(self.output_dir)},
@@ -102,7 +103,7 @@ class TestDryRunValidator(unittest.TestCase):
 
     def test_validate_config_structure_missing_sections(self):
         """Test configuration structure validation with missing sections."""
-        config = {"project": {}}
+        config: dict[str, Any] = {"project": {}}
         validator = DryRunValidator(config)
         result = validator._validate_config_structure()
 
@@ -120,7 +121,7 @@ class TestDryRunValidator(unittest.TestCase):
 
     def test_validate_required_fields_missing(self):
         """Test required fields validation with missing fields."""
-        config = {"project": {}, "paths": {}, "output": {}}
+        config: dict[str, Any] = {"project": {}, "paths": {}, "output": {}}
         validator = DryRunValidator(config)
         result = validator._validate_required_fields()
 
@@ -467,7 +468,7 @@ class TestDryRunFunction(unittest.TestCase):
         self.output_dir = Path(self.temp_dir) / "output"
         self.repos_dir.mkdir()
 
-        self.valid_config = {
+        self.valid_config: dict[str, Any] = {
             "project": {"name": "test"},
             "paths": {"repos": str(self.repos_dir)},
             "output": {"dir": str(self.output_dir)},

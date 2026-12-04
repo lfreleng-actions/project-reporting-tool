@@ -32,7 +32,7 @@ from fixtures.repositories import (
     test_config_minimal,
     test_config_with_repos,
 )
-from test_utils import (  # type: ignore[import-not-found]
+from test_utils import (
     DEFAULT_TEST_TIMEOUTS,
     assert_command_success,
     assert_git_operation,

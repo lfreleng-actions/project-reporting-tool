@@ -79,7 +79,8 @@ def load_report_data(report_path: Path) -> dict[str, Any]:
         sys.exit(1)
 
     with open(report_path) as f:
-        return json.load(f)
+        data: dict[str, Any] = json.load(f)
+    return data
 
 
 def get_baseline_digest_path() -> Path:
