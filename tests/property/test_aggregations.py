@@ -23,8 +23,12 @@ from lf_releng_project_reporting.domain.time_window import TimeWindowStats
 # =============================================================================
 
 
-@composite
-def valid_author_metrics(draw):
+# composite() is applied as a call, not as a decorator: the basedpyright
+# hook runs without Hypothesis installed, and it treats an unresolved
+# decorator as returning the undecorated function.
+
+
+def _valid_author_metrics(draw):
     """Generate valid AuthorMetrics instances."""
     email = draw(st.emails())
     name = draw(
@@ -70,8 +74,10 @@ def valid_author_metrics(draw):
     )
 
 
-@composite
-def valid_repository_metrics(draw):
+valid_author_metrics = composite(_valid_author_metrics)
+
+
+def _valid_repository_metrics(draw):
     """Generate valid RepositoryMetrics instances."""
     project_name = draw(
         st.text(
@@ -114,6 +120,9 @@ def valid_repository_metrics(draw):
         loc_stats=loc_stats,
         unique_contributors=unique_contributors,
     )
+
+
+valid_repository_metrics = composite(_valid_repository_metrics)
 
 
 # =============================================================================
