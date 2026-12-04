@@ -106,12 +106,10 @@ class TestGerritJsonResponseNeverRaises:
 class TestGithubOrgNameAsciiOnly:
     """GitHub organisation names are ASCII letters, digits and hyphens."""
 
-    @pytest.mark.xfail(strict=True, reason="str.isalnum accepts non-ASCII letters and digits")
     @pytest.mark.parametrize("name", ["\u00e9", "my-\u00f6rg", "\u00b2", "\uff41", "\u0663"])
     def test_non_ascii_alphanumerics_are_rejected(self, name):
         assert _is_valid_github_org_name(name) is False
 
-    @pytest.mark.xfail(strict=True, reason="str.isalnum accepts non-ASCII letters and digits")
     def test_non_ascii_org_is_not_derived_from_path(self):
         assert _derive_org_from_path(Path("gerrit.\u00f6rg.org")) == ""
 
