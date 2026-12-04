@@ -118,7 +118,7 @@ def retry_on_failure(
     delay: float = 1.0,
     backoff: float = 2.0,
     exceptions: tuple = (AssertionError,),
-):
+) -> Callable[[Callable], Callable]:
     """
     Decorator to retry a test function on failure with exponential backoff.
 
@@ -299,7 +299,7 @@ def get_git_status(repo_path: str | Path) -> str:
     """
     try:
         result = run_git_command_safe(["git", "status", "--porcelain"], cwd=repo_path)
-        return result.stdout
+        return str(result.stdout)
     except Exception as e:
         return f"Error getting git status: {e}"
 
@@ -319,7 +319,7 @@ def get_git_log(repo_path: str | Path, max_commits: int = 10) -> str:
         result = run_git_command_safe(
             ["git", "log", f"-{max_commits}", "--oneline", "--decorate"], cwd=repo_path
         )
-        return result.stdout
+        return str(result.stdout)
     except Exception as e:
         return f"Error getting git log: {e}"
 

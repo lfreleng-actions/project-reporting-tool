@@ -9,6 +9,8 @@ to ensure project configurations properly override default values while
 inheriting all non-overridden values.
 """
 
+from typing import Any
+
 from lf_releng_project_reporting.config import (
     deep_merge_dicts,
     load_configuration,
@@ -20,22 +22,22 @@ class TestDeepMergeDicts:
 
     def test_merge_empty_dicts(self):
         """Test merging two empty dictionaries."""
-        base = {}
-        override = {}
+        base: dict[str, Any] = {}
+        override: dict[str, Any] = {}
         result = deep_merge_dicts(base, override)
         assert result == {}
 
     def test_merge_empty_override(self):
         """Test merging with empty override keeps base values."""
         base = {"key": "value", "num": 42}
-        override = {}
+        override: dict[str, Any] = {}
         result = deep_merge_dicts(base, override)
         assert result == base
         assert result == {"key": "value", "num": 42}
 
     def test_merge_empty_base(self):
         """Test merging with empty base uses override values."""
-        base = {}
+        base: dict[str, Any] = {}
         override = {"key": "value", "num": 42}
         result = deep_merge_dicts(base, override)
         assert result == override
@@ -416,7 +418,7 @@ class TestConfigurationMergingEdgeCases:
     def test_nested_empty_dicts(self):
         """Test handling nested empty dictionaries."""
         base = {"section": {"subsection": {"value": 1}}}
-        override = {"section": {}}
+        override: dict[str, Any] = {"section": {}}
         result = deep_merge_dicts(base, override)
 
         # Empty dict should not remove nested values

@@ -13,6 +13,7 @@ This module tests the template-based rendering system including:
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
@@ -152,7 +153,7 @@ class TestRenderContext:
     def test_render_context_basic(self):
         """Test basic RenderContext initialization."""
         data = {"project": "test-project", "repositories": []}
-        config = {}
+        config: dict[str, Any] = {}
         context = RenderContext(data, config)
         assert context.data == data
         assert context.config == config
@@ -160,7 +161,7 @@ class TestRenderContext:
     def test_render_context_build_empty(self):
         """Test building context with empty data."""
         data = {"project": "test-project", "repositories": []}
-        config = {}
+        config: dict[str, Any] = {}
         context = RenderContext(data, config)
         result = context.build()
 
@@ -181,7 +182,7 @@ class TestRenderContext:
             ],
             "metadata": {"generated_at": "2025-01-16T14:30:00Z"},
         }
-        config = {}
+        config: dict[str, Any] = {}
 
         context = RenderContext(data, config)
         result = context.build()
@@ -196,7 +197,7 @@ class TestRenderContext:
             "schema_version": "2.0.0",
             "metadata": {"generated_at": "2025-01-16T14:30:00Z", "report_version": "1.5.0"},
         }
-        config = {}
+        config: dict[str, Any] = {}
 
         context = RenderContext(data, config)
         result = context.build()
@@ -207,7 +208,7 @@ class TestRenderContext:
     def test_render_context_includes_filters(self):
         """Test that context includes template filters."""
         data = {"project": "test"}
-        config = {}
+        config: dict[str, Any] = {}
 
         context = RenderContext(data, config)
         result = context.build()
@@ -293,7 +294,7 @@ class TestTemplateRenderer:
             "repositories": [],
             "metadata": {"generated_at": "2025-01-16T14:30:00Z"},
         }
-        config = {}
+        config: dict[str, Any] = {}
 
         from lf_releng_project_reporting.rendering import RenderContext
 
@@ -316,14 +317,14 @@ class TestModernReportRenderer:
 
     def test_modern_renderer_init(self):
         """Test ModernReportRenderer initialization."""
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
         renderer = ModernReportRenderer(config, logger)
         assert renderer.template_renderer is not None
 
     def test_modern_renderer_render_markdown_basic(self):
         """Test basic markdown rendering."""
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
         renderer = ModernReportRenderer(config, logger)
 
@@ -337,7 +338,7 @@ class TestModernReportRenderer:
 
     def test_modern_renderer_render_markdown_with_data(self):
         """Test markdown rendering with actual data."""
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
         renderer = ModernReportRenderer(config, logger)
 
@@ -360,7 +361,7 @@ class TestModernReportRenderer:
 
     def test_modern_renderer_markdown_has_header(self):
         """Test that markdown output has proper header."""
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
         renderer = ModernReportRenderer(config, logger)
 
@@ -409,7 +410,7 @@ class TestRenderingIntegration:
             "metadata": {"generated_at": "2025-01-16T14:30:00Z"},
         }
 
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
 
         # Render
@@ -427,7 +428,7 @@ class TestRenderingIntegration:
             "project": "test-project",
             "repositories": [{"name": "repo1", "total_commits": 100}],
         }
-        config = {}
+        config: dict[str, Any] = {}
 
         render_context = RenderContext(data, config)
         context = render_context.build()
@@ -469,7 +470,7 @@ class TestRenderingPerformance:
 
         data = {"project": "large-project", "repositories": repositories}
 
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
         renderer = ModernReportRenderer(config, logger)
 
@@ -483,7 +484,7 @@ class TestRenderingPerformance:
 
     def test_template_caching(self):
         """Test that templates are cached and reused."""
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
         renderer = ModernReportRenderer(config, logger)
 

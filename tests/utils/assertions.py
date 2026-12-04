@@ -312,7 +312,8 @@ def assert_valid_json_file(file_path: str | Path) -> dict[str, Any]:
 
     try:
         with open(path) as f:
-            return json.load(f)
+            data: dict[str, Any] = json.load(f)
+        return data
     except json.JSONDecodeError as e:
         raise pytest.fail.Exception(f"File {path} contains invalid JSON: {e}") from e
 

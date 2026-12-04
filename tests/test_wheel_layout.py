@@ -27,7 +27,7 @@ PACKAGE_NAME = "lf_releng_project_reporting"
 @pytest.fixture(scope="module")
 def wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Build the wheel with uv, or fall back to an existing dist/*.whl."""
-    out_dir = tmp_path_factory.mktemp("wheel")
+    out_dir: Path = tmp_path_factory.mktemp("wheel")
     uv = shutil.which("uv")
     if uv is not None:
         subprocess.run(

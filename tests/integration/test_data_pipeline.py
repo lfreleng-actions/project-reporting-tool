@@ -17,6 +17,7 @@ Phase 14: Test Reliability - Updated to use run_git_command_safe
 
 import subprocess
 from datetime import datetime, timedelta
+from typing import Any
 
 from tests.fixtures.repositories import (
     create_sparse_time_window_repository,
@@ -166,7 +167,7 @@ class TestAuthorAggregation:
         ]
 
         # Extract organizations from emails
-        orgs = {}
+        orgs: dict[str, Any] = {}
         for name, email in authors:
             domain = email.split("@")[1]
             org = domain.split(".")[0]  # Simple org extraction
@@ -452,7 +453,7 @@ class TestOrganizationDetection:
             {"name": "Eve", "email": "eve@company-c.com"},
         ]
 
-        by_org = {}
+        by_org: dict[str, Any] = {}
         for author in authors:
             domain = author["email"].split("@")[1]
             org = domain.split(".")[0]
@@ -515,8 +516,8 @@ class TestEndToEndPipeline:
 
         # Stage 4: Aggregate by author
         by_author = {}
-        for commit in parsed_commits:
-            author = commit["author"]
+        for parsed in parsed_commits:
+            author = parsed["author"]
             if author not in by_author:
                 by_author[author] = 0
             by_author[author] += 1

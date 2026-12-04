@@ -64,8 +64,7 @@ repos:
     rev: ad26ebfa797fcb9b8f83275937c1c1d6e126719c  # frozen: v2.4.1
     hooks:
       - id: mypy
-        exclude: ^tests/
-        files: ^src/
+        files: ^(src|tests)/
 
   - repo: https://github.com/btford/write-good
     rev: ab66ce10136dfad5146e69e70f82a3efac8842c1 # frozen: v1.0.8

@@ -313,7 +313,7 @@ class TestIntegratedPerformanceThresholds:
         cache = CacheManager(cache_dir=temp_cache_dir, max_size_mb=10)
 
         # Simulate concurrent operations
-        operations = []
+        operations: list[tuple[str, str, dict[str, str] | None]] = []
         for i in range(50):
             # Mix of reads and writes
             if i % 2 == 0:

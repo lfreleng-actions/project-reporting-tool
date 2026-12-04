@@ -15,6 +15,7 @@ Tests cover:
 - Edge cases and integration scenarios
 """
 
+from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
@@ -257,7 +258,7 @@ class TestGetJobsForProject:
 
         jenkins_client.get_job_details = Mock(side_effect=mock_job_details)
 
-        allocated = set()
+        allocated: set[str] = set()
         result = jenkins_client.get_jobs_for_project("test/project", allocated)
 
         assert len(result) == 1
@@ -282,7 +283,7 @@ class TestGetJobsForProject:
 
         jenkins_client.get_job_details = Mock(side_effect=mock_job_details)
 
-        allocated = set()
+        allocated: set[str] = set()
         result = jenkins_client.get_jobs_for_project("sdc", allocated)
 
         assert len(result) == 2
@@ -314,7 +315,7 @@ class TestGetJobsForProject:
 
         jenkins_client.get_all_jobs = Mock(return_value=jobs_data)
 
-        allocated = set()
+        allocated: set[str] = set()
         result = jenkins_client.get_jobs_for_project("nonexistent", allocated)
 
         assert len(result) == 0
@@ -323,7 +324,7 @@ class TestGetJobsForProject:
         """Test handling when API response has no jobs key."""
         jenkins_client.get_all_jobs = Mock(return_value={})
 
-        allocated = set()
+        allocated: set[str] = set()
         result = jenkins_client.get_jobs_for_project("test/project", allocated)
 
         assert len(result) == 0
@@ -694,7 +695,7 @@ class TestStatisticsIntegration:
 
     def test_stats_recorded_on_success(self, jenkins_client, mock_stats):
         """Test that success is recorded in stats."""
-        jobs_data = {"jobs": []}
+        jobs_data: dict[str, Any] = {"jobs": []}
 
         mock_response = Mock()
         mock_response.status_code = 200
@@ -818,7 +819,7 @@ class TestIntegrationScenarios:
         jenkins_client.client.get = Mock(side_effect=mock_get)
         jenkins_client.get_last_build_info = Mock(return_value={})
 
-        allocated = set()
+        allocated: set[str] = set()
         result = jenkins_client.get_jobs_for_project("test/project", allocated)
 
         assert len(result) >= 1

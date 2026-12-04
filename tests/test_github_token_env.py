@@ -22,7 +22,7 @@ class TestGitHubTokenEnvConfiguration:
 
     def test_default_token_env_is_github_token(self):
         """Test that default token environment variable is GITHUB_TOKEN."""
-        config = {}
+        config: dict[str, Any] = {}
         logger = Mock()
 
         _ = FeatureRegistry(config, logger)
@@ -33,7 +33,7 @@ class TestGitHubTokenEnvConfiguration:
 
     def test_custom_token_env_in_config(self):
         """Test that custom token environment variable is respected."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "CUSTOM_TOKEN_VAR",
             "extensions": {"github_api": {"enabled": True}},
         }
@@ -48,7 +48,7 @@ class TestGitHubTokenEnvConfiguration:
     @patch.dict(os.environ, {"GITHUB_TOKEN": "ghp_test_token_123"}, clear=True)
     def test_reads_from_github_token_by_default(self):
         """Test that token is read from GITHUB_TOKEN by default."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "GITHUB_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }
@@ -64,7 +64,7 @@ class TestGitHubTokenEnvConfiguration:
     @patch.dict(os.environ, {"CLASSIC_READ_ONLY_PAT_TOKEN": "ghp_ci_token_456"}, clear=True)
     def test_reads_from_custom_token_env(self):
         """Test that token is read from custom environment variable."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "CLASSIC_READ_ONLY_PAT_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }
@@ -80,7 +80,7 @@ class TestGitHubTokenEnvConfiguration:
     @patch.dict(os.environ, {}, clear=True)
     def test_handles_missing_token_gracefully(self):
         """Test that missing token is handled gracefully."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "NONEXISTENT_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }
@@ -100,12 +100,12 @@ class TestGitHubTokenEnvConfiguration:
     )
     def test_respects_configured_token_env_over_default(self):
         """Test that configured token env takes precedence."""
-        config_with_default = {
+        config_with_default: dict[str, Any] = {
             "_github_token_env": "GITHUB_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }
 
-        config_with_custom = {
+        config_with_custom: dict[str, Any] = {
             "_github_token_env": "CLASSIC_READ_ONLY_PAT_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }
@@ -122,7 +122,7 @@ class TestGitHubTokenEnvConfiguration:
 
     def test_config_precedence_over_environment(self):
         """Test that explicit token in config takes precedence over environment."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "GITHUB_TOKEN",
             "extensions": {"github_api": {"enabled": True, "token": "ghp_explicit_token"}},
         }
@@ -137,7 +137,7 @@ class TestGitHubTokenEnvConfiguration:
     @patch.dict(os.environ, {"MY_CUSTOM_TOKEN": "ghp_custom_123"}, clear=True)
     def test_arbitrary_custom_token_variable(self):
         """Test that any arbitrary token variable name works."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "MY_CUSTOM_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }
@@ -197,7 +197,7 @@ class TestBackwardCompatibility:
     @patch.dict(os.environ, {"CLASSIC_READ_ONLY_PAT_TOKEN": "ghp_old_token"}, clear=True)
     def test_old_code_still_works_with_explicit_config(self):
         """Test that code explicitly configured for CLASSIC_READ_ONLY_PAT_TOKEN still works."""
-        config = {
+        config: dict[str, Any] = {
             "_github_token_env": "CLASSIC_READ_ONLY_PAT_TOKEN",
             "extensions": {"github_api": {"enabled": True}},
         }

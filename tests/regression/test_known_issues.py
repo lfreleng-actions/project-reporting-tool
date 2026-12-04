@@ -178,7 +178,7 @@ class TestEdgeCaseRegressions:
 
         Regression risk: Medium - affects summary statistics
         """
-        repos = []
+        repos: list[RepositoryMetrics] = []
 
         # Should not crash
         total_commits = sum(repo.total_commits_ever for repo in repos)

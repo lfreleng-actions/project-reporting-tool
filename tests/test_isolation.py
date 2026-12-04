@@ -12,6 +12,7 @@ Phase 14: Test Reliability - Phase 3 - Test Isolation
 
 import os
 import sys
+from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
@@ -316,7 +317,7 @@ class TestConcurrentStateIsolation:
     def test_concurrent_operations_second(self):
         """Second test - should not see results from first test."""
         # Results list is local, so isolation is automatic
-        results = []
+        results: list[Any] = []
         assert len(results) == 0
 
 

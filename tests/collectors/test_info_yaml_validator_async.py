@@ -277,7 +277,7 @@ class TestAsyncBulkValidation:
         # Create 20 URLs
         urls = [f"https://example{i}.com" for i in range(20)]
 
-        concurrent_count = []
+        concurrent_count: list[int] = []
         lock = asyncio.Lock()
 
         async def mock_head(*args, **kwargs):

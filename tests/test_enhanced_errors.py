@@ -285,7 +285,8 @@ class TestAssertGitOperation:
         try:
             with assert_git_operation("custom operation", temp_git_repo):
                 raise ValueError("test error")
-            pytest.fail("Should have raised AssertionError")
+            # Guard if the CM stops raising; mypy flags it only when pytest is absent.
+            pytest.fail("Should have raised AssertionError")  # type: ignore[unreachable, unused-ignore]
         except AssertionError as e:
             assert "custom operation" in str(e)
 
@@ -294,7 +295,8 @@ class TestAssertGitOperation:
         try:
             with assert_git_operation("test", temp_git_repo):
                 raise RuntimeError("test")
-            pytest.fail("Should have raised AssertionError")
+            # Guard if the CM stops raising; mypy flags it only when pytest is absent.
+            pytest.fail("Should have raised AssertionError")  # type: ignore[unreachable, unused-ignore]
         except AssertionError as e:
             error_msg = str(e)
             assert "Repository information" in error_msg
@@ -316,7 +318,8 @@ class TestAssertGitOperation:
         try:
             with assert_git_operation("test", temp_git_repo):
                 raise original_error
-            pytest.fail("Should have raised AssertionError")
+            # Guard if the CM stops raising; mypy flags it only when pytest is absent.
+            pytest.fail("Should have raised AssertionError")  # type: ignore[unreachable, unused-ignore]
         except AssertionError as e:
             assert e.__cause__ is original_error
 
@@ -344,7 +347,8 @@ class TestAssertTestOperation:
         try:
             with assert_test_operation("custom test"):
                 raise ValueError("test error")
-            pytest.fail("Should have raised AssertionError")
+            # Guard if the CM stops raising; mypy flags it only when pytest is absent.
+            pytest.fail("Should have raised AssertionError")  # type: ignore[unreachable, unused-ignore]
         except AssertionError as e:
             assert "custom test" in str(e)
 
@@ -359,7 +363,8 @@ class TestAssertTestOperation:
             raise RuntimeError("test error")
 
         # Check if artifacts were created
-        artifacts_dir = Path("test_artifacts")
+        # Reached via pytest.raises; mypy flags it only when pytest is absent.
+        artifacts_dir = Path("test_artifacts")  # type: ignore[unreachable, unused-ignore]
         if artifacts_dir.exists():
             # Artifacts should have been saved
             assert len(list(artifacts_dir.glob("test_with_artifacts_*"))) > 0
@@ -371,7 +376,8 @@ class TestAssertTestOperation:
         try:
             with assert_test_operation("test"):
                 raise original_error
-            pytest.fail("Should have raised AssertionError")
+            # Guard if the CM stops raising; mypy flags it only when pytest is absent.
+            pytest.fail("Should have raised AssertionError")  # type: ignore[unreachable, unused-ignore]
         except AssertionError as e:
             assert e.__cause__ is original_error
 
@@ -640,13 +646,14 @@ class TestIntegrationScenarios:
         try:
             with assert_test_operation("outer"), assert_git_operation("inner", temp_git_repo):
                 raise original_error
-            pytest.fail("Should have raised AssertionError")
+            # Guard if the CM stops raising; mypy flags it only when pytest is absent.
+            pytest.fail("Should have raised AssertionError")  # type: ignore[unreachable, unused-ignore]
         except AssertionError as e:
             # Verify exception chain - outer context wraps the inner
             # The chain is: outer AssertionError -> inner AssertionError -> original ValueError
             assert e.__cause__ is not None
             # Check that original error is in the chain
-            current = e
+            current: BaseException | None = e
             found_original = False
             while current is not None:
                 if current is original_error:
