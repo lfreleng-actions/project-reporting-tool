@@ -129,7 +129,7 @@ class TestTimeWindowCreation:
             name="30d", days=30, start_date="2024-01-01T00:00:00Z", end_date="2024-01-31T00:00:00Z"
         )
         with pytest.raises(dataclasses.FrozenInstanceError):
-            window.days = 60
+            window.days = 60  # pyright: ignore[reportAttributeAccessIssue] frozen
 
 
 class TestTimeWindowDictConversion:

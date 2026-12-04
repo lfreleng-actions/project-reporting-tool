@@ -27,8 +27,8 @@ import pytest
 
 try:
     import jinja2
-except ImportError:
-    pytest.skip("Jinja2 not installed", allow_module_level=True)
+except ImportError as e:
+    raise pytest.skip.Exception("Jinja2 not installed", allow_module_level=True) from e
 
 from lf_releng_project_reporting.rendering.renderer import ModernReportRenderer, TemplateRenderer
 
@@ -737,7 +737,7 @@ class TestRendererErrorHandling:
         invalid_data = None
 
         with pytest.raises((TypeError, AttributeError, ValueError)):
-            renderer.render_markdown(invalid_data)
+            renderer.render_markdown(invalid_data)  # pyright: ignore[reportArgumentType]
 
 
 # ============================================================================

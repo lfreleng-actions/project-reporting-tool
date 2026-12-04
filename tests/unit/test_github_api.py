@@ -16,27 +16,16 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, Mock, mock_open, patch
 
+import httpx
 import pytest
+from httpx import Request, Response
+
+from lf_releng_project_reporting.api.base_client import APIResponse, ErrorType
+from lf_releng_project_reporting.api.github_client import GitHubAPIClient
 
 
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
-
-try:
-    import httpx
-    from httpx import Request, Response
-
-    HTTPX_AVAILABLE = True
-except ImportError:
-    HTTPX_AVAILABLE = False
-
-if HTTPX_AVAILABLE:
-    from lf_releng_project_reporting.api.base_client import APIResponse, ErrorType
-    from lf_releng_project_reporting.api.github_client import GitHubAPIClient
-
-
-# Skip all tests if httpx is not available
-pytestmark = pytest.mark.skipif(not HTTPX_AVAILABLE, reason="httpx not available")
 
 
 @pytest.fixture
@@ -70,8 +59,8 @@ def envelope_client(mock_stats):
 
 
 def create_mock_response(
-    status_code: int, json_data: Any = None, text: str = "", headers: dict[str, str] = None
-) -> Response:
+    status_code: int, json_data: Any = None, text: str = "", headers: dict[str, str] | None = None
+) -> Mock:
     """
     Create a mock httpx Response object.
 
@@ -82,7 +71,7 @@ def create_mock_response(
         headers: Response headers
 
     Returns:
-        Mock Response object
+        Mock with the Response spec
     """
     mock_request = Mock(spec=Request)
     mock_request.url = "https://api.github.com/test"

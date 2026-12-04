@@ -11,6 +11,8 @@ Tests cover:
 - Property methods (has_any_ci, ci_system_count, get_detected_systems)
 """
 
+from typing import Any
+
 import pytest
 
 from lf_releng_project_reporting.domain.workflow_status import WorkflowStatus
@@ -274,7 +276,8 @@ class TestWorkflowStatusProperties:
             "has_travis",
             "has_gitlab_ci",
         ]:
-            status = WorkflowStatus(**{attr: True})
+            flags: dict[str, Any] = {attr: True}
+            status = WorkflowStatus(**flags)
             assert status.has_any_ci is True
 
     def test_has_any_ci_false(self):

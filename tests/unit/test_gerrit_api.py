@@ -16,33 +16,22 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, Mock, patch
 
+import httpx
 import pytest
+from httpx import Request, Response
 from utils.assertions import assert_host_in_text
+
+from lf_releng_project_reporting.api.gerrit_client import (
+    GerritAPIClient,
+    GerritAPIDiscovery,
+    GerritAPIError,
+    GerritConnectionError,
+    GerritURLBuilder,
+)
 
 
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
-
-try:
-    import httpx
-    from httpx import Request, Response
-
-    HTTPX_AVAILABLE = True
-except ImportError:
-    HTTPX_AVAILABLE = False
-
-if HTTPX_AVAILABLE:
-    from lf_releng_project_reporting.api.gerrit_client import (
-        GerritAPIClient,
-        GerritAPIDiscovery,
-        GerritAPIError,
-        GerritConnectionError,
-        GerritURLBuilder,
-    )
-
-
-# Skip all tests if httpx is not available
-pytestmark = pytest.mark.skipif(not HTTPX_AVAILABLE, reason="httpx not available")
 
 
 @pytest.fixture
@@ -200,7 +189,7 @@ class TestGerritURLBuilderDiscovery:
 
 
 def create_mock_response(
-    status_code: int, json_data: Any = None, text: str = "", headers: dict[str, str] = None
+    status_code: int, json_data: Any = None, text: str = "", headers: dict[str, str] | None = None
 ) -> Response:
     """
     Create a mock httpx Response object.
@@ -691,7 +680,7 @@ class TestIntegrationScenarios:
 
             projects = {"project1": {"id": "project1"}}
             mock_client.get.return_value = create_mock_response(
-                200, text=")]}'\\n" + json.dumps(projects)
+                200, text=")]}'\n" + json.dumps(projects)
             )
 
             # Discover API endpoint
@@ -705,14 +694,13 @@ class TestIntegrationScenarios:
             # Create client with discovered URL
             client = GerritAPIClient(host="gerrit.example.org", base_url=base_url, stats=mock_stats)
 
-            if hasattr(client, "get_projects"):
-                result = client.get_projects()
-                assert isinstance(result, dict | list)
+            result = client.get_all_projects()
+            assert result == projects
 
             client.close()
 
     def test_retry_on_transient_error(self, mock_stats):
-        """Test retry behavior on transient errors."""
+        """Test that a transient error does not break later calls."""
         with patch("httpx.Client") as mock_client_class:
             mock_client = MagicMock()
             mock_client_class.return_value = mock_client
@@ -722,21 +710,21 @@ class TestIntegrationScenarios:
 
             mock_client.get.side_effect = [
                 httpx.NetworkError("Temporary failure"),
-                create_mock_response(200, text=")]}'\\n" + json.dumps({})),
+                create_mock_response(
+                    200, text=")]}'\n" + json.dumps({"project1": {"id": "project1"}})
+                ),
             ]
 
             client = GerritAPIClient(
                 host="gerrit.example.org", base_url="https://gerrit.example.org", stats=mock_stats
             )
 
-            # First attempt should fail
-            if hasattr(client, "get_projects"):
-                with pytest.raises((httpx.HTTPError, ValueError)):
-                    client.get_projects()
+            # The client reports a transient failure as an empty result
+            assert client.get_all_projects() == {}
+            mock_stats.record_exception.assert_called_once_with("gerrit")
 
-                # Second attempt should succeed
-                result = client.get_projects()
-                assert isinstance(result, dict)
+            # The next call succeeds
+            assert client.get_all_projects() == {"project1": {"id": "project1"}}
 
             client.close()
 

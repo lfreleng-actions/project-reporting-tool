@@ -75,9 +75,10 @@ class TestFormatNumber:
 
     def test_format_invalid_input(self):
         """Test formatting of invalid input types."""
-        assert format_number("invalid") == "0"
-        assert format_number(None) == "0"
-        assert format_number([]) == "0"
+        # Each call passes a wrong type on purpose to exercise the fallback
+        assert format_number("invalid") == "0"  # pyright: ignore[reportArgumentType]
+        assert format_number(None) == "0"  # pyright: ignore[reportArgumentType]
+        assert format_number([]) == "0"  # pyright: ignore[reportArgumentType]
 
 
 class TestFormatAge:
