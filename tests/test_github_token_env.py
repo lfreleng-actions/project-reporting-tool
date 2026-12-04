@@ -11,6 +11,7 @@ and that the tool can read GitHub tokens from custom environment variables.
 import os
 from argparse import Namespace
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock, patch
 
 from lf_releng_project_reporting.features.registry import FeatureRegistry
@@ -209,7 +210,7 @@ class TestBackwardCompatibility:
     @patch.dict(os.environ, {"GITHUB_TOKEN": "ghp_new_token"}, clear=True)
     def test_new_default_behavior(self):
         """Test that new default behavior uses GITHUB_TOKEN."""
-        config = {
+        config: dict[str, Any] = {
             # Not specifying _github_token_env should default to GITHUB_TOKEN
             "extensions": {"github_api": {"enabled": True}}
         }

@@ -111,11 +111,12 @@ class TestPersonInfo:
 
     def test_from_dict_invalid_data(self):
         """Test that invalid data raises ValueError."""
+        # Wrong argument types on purpose, to exercise validation
         with pytest.raises(ValueError, match="Invalid person data"):
-            PersonInfo.from_dict(None)
+            PersonInfo.from_dict(None)  # pyright: ignore[reportArgumentType]
 
         with pytest.raises(ValueError, match="Invalid person data"):
-            PersonInfo.from_dict([])
+            PersonInfo.from_dict([])  # pyright: ignore[reportArgumentType]
 
 
 class TestCommitterInfo:
@@ -290,8 +291,9 @@ class TestIssueTracking:
 
     def test_from_dict_invalid_data(self):
         """Test deserialization with invalid data returns empty object."""
-        tracker1 = IssueTracking.from_dict(None)
-        tracker2 = IssueTracking.from_dict([])
+        # Wrong argument types on purpose, to exercise validation
+        tracker1 = IssueTracking.from_dict(None)  # pyright: ignore[reportArgumentType]
+        tracker2 = IssueTracking.from_dict([])  # pyright: ignore[reportArgumentType]
 
         assert tracker1.url == ""
         assert tracker2.url == ""

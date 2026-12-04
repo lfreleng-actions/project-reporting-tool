@@ -262,6 +262,7 @@ class TestRequestQueue:
         assert queue.size() == 1
 
         dequeued = queue.dequeue()
+        assert dequeued is not None
         assert dequeued.id == "req1"
         assert queue.size() == 0
 
@@ -278,10 +279,10 @@ class TestRequestQueue:
         queue.enqueue(APIRequest(id="high", endpoint="/test", priority=RequestPriority.HIGH))
 
         # Should dequeue in priority order
-        assert queue.dequeue().id == "critical"
-        assert queue.dequeue().id == "high"
-        assert queue.dequeue().id == "normal"
-        assert queue.dequeue().id == "low"
+        order = []
+        while (request := queue.dequeue()) is not None:
+            order.append(request.id)
+        assert order == ["critical", "high", "normal", "low"]
 
     def test_peek(self):
         """Test peeking at next request."""
@@ -292,11 +293,13 @@ class TestRequestQueue:
 
         # Peek should not remove
         peeked = queue.peek()
+        assert peeked is not None
         assert peeked.id == "req1"
         assert queue.size() == 1
 
         # Dequeue should remove
         dequeued = queue.dequeue()
+        assert dequeued is not None
         assert dequeued.id == "req1"
         assert queue.size() == 0
 

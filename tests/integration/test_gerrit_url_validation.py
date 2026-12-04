@@ -142,7 +142,7 @@ def test_gerrit_path_prefix_discovery(project_name, host, path_prefix, gerrit_pr
         ) as client:
             response = client.get(base_url)
     except Exception as e:
-        pytest.skip(f"Could not connect to {base_url}: {e}")
+        raise pytest.skip.Exception(f"Could not connect to {base_url}: {e}") from e
 
     # If we got a redirect, verify it includes our expected path prefix
     if response.status_code in (301, 302, 303, 307, 308):
