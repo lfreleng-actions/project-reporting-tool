@@ -126,8 +126,8 @@ class TestMarkFlaky:
         assert result == "success"
         assert call_count == 2
         assert hasattr(flaky_test, "_is_flaky")
-        assert flaky_test._is_flaky is True
-        assert flaky_test._flaky_reason == "Test is timing-dependent"
+        assert vars(flaky_test)["_is_flaky"] is True
+        assert vars(flaky_test)["_flaky_reason"] == "Test is timing-dependent"
 
     def test_mark_flaky_catches_all_exceptions(self):
         """Test that mark_flaky catches all exception types."""

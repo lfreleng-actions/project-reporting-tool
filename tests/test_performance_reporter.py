@@ -383,7 +383,7 @@ class TestMetricsVisualizer:
         """Test creating ASCII chart."""
         visualizer = MetricsVisualizer()
 
-        values = [10, 20, 30, 40, 50]
+        values = [10.0, 20.0, 30.0, 40.0, 50.0]
         chart = visualizer.create_ascii_chart(values, width=40, title="Test Chart")
 
         assert "Test Chart" in chart

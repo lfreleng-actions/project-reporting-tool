@@ -392,9 +392,8 @@ class TestPerformanceRegression:
 
         # Check expiration many times
         start = time.perf_counter()
-        for _ in range(10000):
-            is_expired = entry.is_expired()
+        any_expired = any(entry.is_expired() for _ in range(10000))
         duration = time.perf_counter() - start
 
-        assert not is_expired
+        assert not any_expired
         assert duration < 0.1  # 10000 checks should be very fast

@@ -268,7 +268,7 @@ ignore_missing_imports = true
 # Basedpyright / Pyright configuration
 [tool.basedpyright]
 pythonVersion = "3.11"
-include = ["src"]
+include = ["src", "tests", "scripts", "examples"]
 # Use standard (stock pyright) checking mode rather than the stricter
 # basedpyright-specific defaults. The codebase uses mypy (see
 # [tool.mypy] above) as the primary type checker; basedpyright runs

@@ -350,13 +350,13 @@ class TestIntegratedBenchmarks:
         def process_batch():
             # Create and cache API responses
             for i in range(30):
-                cache_key = CacheKey.api_response("GET", f"/repos/{i}")
+                cache_key = CacheKey.api_response(f"/repos/{i}")
                 cache.set(cache_key, {"response": "data"}, ttl=300)
 
             # Retrieve from cache
             results = []
             for i in range(30):
-                cache_key = CacheKey.api_response("GET", f"/repos/{i}")
+                cache_key = CacheKey.api_response(f"/repos/{i}")
                 result = cache.get(cache_key)
                 if result:
                     results.append(result)

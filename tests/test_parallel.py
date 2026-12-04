@@ -559,7 +559,7 @@ class TestEdgeCases:
         processor = ParallelRepositoryProcessor(max_workers=2)
 
         # None function will cause error during execution, not at call time
-        results = processor.process_repositories(["repo1"], None)
+        results = processor.process_repositories(["repo1"], None)  # pyright: ignore[reportArgumentType]
 
         # Should fail since None is not callable
         assert results.failure_count == 1

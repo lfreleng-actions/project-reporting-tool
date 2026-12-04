@@ -9,6 +9,7 @@ including concurrent access scenarios and isolation between instances.
 """
 
 import threading
+from typing import Any
 
 from lf_releng_project_reporting.concurrency.jenkins_allocation import JenkinsAllocationContext
 
@@ -214,7 +215,7 @@ class TestJenkinsAllocationContextConcurrency:
             [{"name": f"repo4-job{i}"} for i in range(10)],
         ]
 
-        results = [None] * 4
+        results: list[list[dict[str, Any]]] = [[] for _ in range(4)]
 
         def allocate_jobs(repo_index: int):
             repo_name = f"repo{repo_index + 1}"
@@ -246,7 +247,7 @@ class TestJenkinsAllocationContextConcurrency:
         for i in range(10):
             context.cache_jobs(f"repo{i}", [{"name": f"job{i}"}])
 
-        read_results = [None] * 10
+        read_results: list[list[dict[str, Any]] | None] = [None] * 10
 
         def read_cache(index: int):
             repo_name = f"repo{index}"
@@ -263,8 +264,7 @@ class TestJenkinsAllocationContextConcurrency:
             t.join()
 
         # Verify all reads succeeded
-        assert all(r is not None for r in read_results)
-        assert all(len(r) == 1 for r in read_results)
+        assert all(r is not None and len(r) == 1 for r in read_results)
 
     def test_concurrent_summary_access(self):
         """Test concurrent access to allocation summary."""
@@ -274,7 +274,7 @@ class TestJenkinsAllocationContextConcurrency:
         all_jobs = {"jobs": [{"name": f"job{i}"} for i in range(100)]}
         context.set_all_jobs(all_jobs)
 
-        summaries = [None] * 20
+        summaries: list[dict[str, Any] | None] = [None] * 20
 
         def get_summary(index: int):
             summaries[index] = context.get_allocation_summary()
@@ -289,8 +289,7 @@ class TestJenkinsAllocationContextConcurrency:
             t.join()
 
         # Verify all summaries are consistent
-        assert all(s is not None for s in summaries)
-        assert all(s["total_jobs"] == 100 for s in summaries)
+        assert all(s is not None and s["total_jobs"] == 100 for s in summaries)
 
     def test_stress_test_allocations(self):
         """Stress test with many concurrent allocations."""
@@ -415,6 +414,7 @@ class TestJenkinsAllocationContextEdgeCases:
         cached = context.get_cached_jobs("repo1")
 
         # Should have the second set
+        assert cached is not None
         assert len(cached) == 1
         assert cached[0]["name"] == "job2"
 

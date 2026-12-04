@@ -249,6 +249,7 @@ class TestJobCaching:
         context.cache_jobs("repo1", jobs2)
 
         cached = context.get_cached_jobs("repo1")
+        assert cached is not None
         assert len(cached) == 2
         assert cached == jobs2
 
@@ -717,8 +718,9 @@ class TestEdgeCases:
         context = JenkinsAllocationContext()
         jobs = [{"name": "job1"}]
 
-        context.cache_jobs(None, jobs)
-        cached = context.get_cached_jobs(None)
+        # None is not a valid repo_name; the cache must tolerate it anyway
+        context.cache_jobs(None, jobs)  # pyright: ignore[reportArgumentType]
+        cached = context.get_cached_jobs(None)  # pyright: ignore[reportArgumentType]
 
         assert cached == jobs
 

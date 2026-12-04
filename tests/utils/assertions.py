@@ -254,7 +254,7 @@ def assert_output_stable(
 # ============================================================================
 
 
-def assert_file_exists(file_path: str | Path, message: str = None) -> None:
+def assert_file_exists(file_path: str | Path, message: str | None = None) -> None:
     """
     Assert that a file exists.
 
@@ -271,7 +271,9 @@ def assert_file_exists(file_path: str | Path, message: str = None) -> None:
         pytest.fail(msg)
 
 
-def assert_file_contains(file_path: str | Path, expected_content: str, message: str = None) -> None:
+def assert_file_contains(
+    file_path: str | Path, expected_content: str, message: str | None = None
+) -> None:
     """
     Assert that a file contains expected content.
 
@@ -312,7 +314,7 @@ def assert_valid_json_file(file_path: str | Path) -> dict[str, Any]:
         with open(path) as f:
             return json.load(f)
     except json.JSONDecodeError as e:
-        pytest.fail(f"File {path} contains invalid JSON: {e}")
+        raise pytest.fail.Exception(f"File {path} contains invalid JSON: {e}") from e
 
 
 # ============================================================================
@@ -321,7 +323,7 @@ def assert_valid_json_file(file_path: str | Path) -> dict[str, Any]:
 
 
 def assert_list_contains_all(
-    actual_list: list[Any], expected_items: list[Any], message: str = None
+    actual_list: list[Any], expected_items: list[Any], message: str | None = None
 ) -> None:
     """
     Assert that a list contains all expected items.
@@ -340,7 +342,7 @@ def assert_list_contains_all(
         pytest.fail(msg)
 
 
-def assert_list_unique(actual_list: list[Any], message: str = None) -> None:
+def assert_list_unique(actual_list: list[Any], message: str | None = None) -> None:
     """
     Assert that all items in a list are unique.
 
@@ -365,7 +367,7 @@ def assert_list_unique(actual_list: list[Any], message: str = None) -> None:
 
 
 def assert_dict_subset(
-    actual_dict: dict[str, Any], expected_subset: dict[str, Any], message: str = None
+    actual_dict: dict[str, Any], expected_subset: dict[str, Any], message: str | None = None
 ) -> None:
     """
     Assert that a dictionary contains all key-value pairs from expected subset.
@@ -400,7 +402,9 @@ def assert_dict_subset(
 # ============================================================================
 
 
-def assert_string_matches_pattern(actual_string: str, pattern: str, message: str = None) -> None:
+def assert_string_matches_pattern(
+    actual_string: str, pattern: str, message: str | None = None
+) -> None:
     """
     Assert that a string matches a regex pattern.
 
@@ -420,7 +424,10 @@ def assert_string_matches_pattern(actual_string: str, pattern: str, message: str
 
 
 def assert_string_length(
-    actual_string: str, min_length: int = None, max_length: int = None, message: str = None
+    actual_string: str,
+    min_length: int | None = None,
+    max_length: int | None = None,
+    message: str | None = None,
 ) -> None:
     """
     Assert that a string length is within bounds.
@@ -451,7 +458,7 @@ def assert_string_length(
 
 
 def assert_datetime_recent(
-    dt: datetime, max_age_seconds: float = 60.0, message: str = None
+    dt: datetime, max_age_seconds: float = 60.0, message: str | None = None
 ) -> None:
     """
     Assert that a datetime is recent (within max_age_seconds of now).
@@ -475,7 +482,7 @@ def assert_datetime_recent(
 
 
 def assert_datetime_in_range(
-    dt: datetime, start: datetime, end: datetime, message: str = None
+    dt: datetime, start: datetime, end: datetime, message: str | None = None
 ) -> None:
     """
     Assert that a datetime is within a range.

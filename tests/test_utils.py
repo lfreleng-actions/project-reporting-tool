@@ -15,6 +15,7 @@ import functools
 import json
 import os
 import subprocess
+import sys
 import time
 import traceback
 from collections.abc import Callable
@@ -204,8 +205,8 @@ def mark_flaky(reason: str = "Test is known to be flaky"):
 
     def decorator(func: Callable) -> Callable:
         # Add flaky marker to function metadata
-        func._is_flaky = True
-        func._flaky_reason = reason
+        func.__dict__["_is_flaky"] = True
+        func.__dict__["_flaky_reason"] = reason
 
         # Apply retry logic with sensible defaults for flaky tests
         return retry_on_failure(
@@ -222,8 +223,6 @@ def reset_global_state():
     This function should be called before/after each test to ensure
     no state leaks between tests. It resets:
     - Global metrics collector
-    - Performance caches
-    - Benchmark runner state
     - Any other global singletons
 
     This can be used as a fixture with autouse=True to automatically
@@ -243,25 +242,6 @@ def reset_global_state():
         reset_metrics_collector()
     except ImportError:
         pass  # Module not available in this context
-
-    # Clear performance caches
-    try:
-        from lf_releng_project_reporting.performance.cache import CacheManager
-
-        # Clear any singleton instances if they exist
-        if hasattr(CacheManager, "_instance"):
-            CacheManager._instance = None
-    except ImportError:
-        pass
-
-    # Reset benchmark runner
-    try:
-        from lf_releng_project_reporting.performance.profiler import BenchmarkRunner
-
-        if hasattr(BenchmarkRunner, "_instance"):
-            BenchmarkRunner._instance = None
-    except ImportError:
-        pass
 
     # Clear any module-level caches
     try:
@@ -663,7 +643,7 @@ def save_test_artifacts(
     with open(env_file, "w") as f:
         json.dump(
             {
-                "python_version": os.sys.version,
+                "python_version": sys.version,
                 "working_directory": os.getcwd(),
                 "environment_variables": {
                     k: v

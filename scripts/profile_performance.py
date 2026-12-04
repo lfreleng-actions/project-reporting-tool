@@ -43,7 +43,7 @@ def save_config(config: dict[str, Any], config_path: Path) -> None:
 
 
 def run_with_profiling(
-    config_path: Path, max_workers: int, profile_output: Path = None
+    config_path: Path, max_workers: int, profile_output: Path | None = None
 ) -> dict[str, Any]:
     """Run report generation with profiling enabled."""
     # Import here to avoid circular dependencies
@@ -105,16 +105,12 @@ def run_with_profiling(
 
     # Get top functions by cumulative time
     stream = StringIO()
-    stats.stream = stream
-    stats.sort_stats("cumulative")
-    stats.print_stats(20)
+    pstats.Stats(profiler, stream=stream).sort_stats("cumulative").print_stats(20)
     top_cumulative = stream.getvalue()
 
     # Get top functions by total time
     stream = StringIO()
-    stats.stream = stream
-    stats.sort_stats("tottime")
-    stats.print_stats(20)
+    pstats.Stats(profiler, stream=stream).sort_stats("tottime").print_stats(20)
     top_tottime = stream.getvalue()
 
     # Print summary
@@ -221,13 +217,9 @@ def run_comparison(config_path: Path, worker_counts: list[int], output_dir: Path
 
 def analyze_hotspots(profile_file: Path, output_file: Path) -> None:
     """Analyze profile to identify hotspots and categorize them."""
-    stats = pstats.Stats(str(profile_file))
-
     # Get all stats
     stream = StringIO()
-    stats.stream = stream
-    stats.sort_stats("cumulative")
-    stats.print_stats()
+    pstats.Stats(str(profile_file), stream=stream).sort_stats("cumulative").print_stats()
     all_stats = stream.getvalue()
 
     # Parse and categorize functions

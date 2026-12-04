@@ -24,8 +24,12 @@ from lf_releng_project_reporting.domain.time_window import TimeWindow, TimeWindo
 # =============================================================================
 
 
-@composite
-def valid_dict_for_author(draw):
+# composite() is applied as a call, not as a decorator: the basedpyright
+# hook runs without Hypothesis installed, and it treats an unresolved
+# decorator as returning the undecorated function.
+
+
+def _valid_dict_for_author(draw):
     """Generate valid dictionary for AuthorMetrics.from_dict()."""
     email = draw(st.emails())
     name = draw(st.text(min_size=1, max_size=50))
@@ -60,8 +64,10 @@ def valid_dict_for_author(draw):
     }
 
 
-@composite
-def valid_dict_for_time_window_stats(draw):
+valid_dict_for_author = composite(_valid_dict_for_author)
+
+
+def _valid_dict_for_time_window_stats(draw):
     """Generate valid dictionary for TimeWindowStats.from_dict()."""
     added = draw(st.integers(min_value=0, max_value=100_000))
     removed = draw(st.integers(min_value=0, max_value=100_000))
@@ -75,8 +81,10 @@ def valid_dict_for_time_window_stats(draw):
     }
 
 
-@composite
-def valid_dict_for_time_window(draw):
+valid_dict_for_time_window_stats = composite(_valid_dict_for_time_window_stats)
+
+
+def _valid_dict_for_time_window(draw):
     """Generate valid dictionary for TimeWindow.from_dict()."""
     days = draw(st.integers(min_value=1, max_value=3650))
     start_dt = draw(st.datetimes(min_value=datetime(2000, 1, 1), max_value=datetime(2030, 1, 1)))
@@ -87,6 +95,9 @@ def valid_dict_for_time_window(draw):
         "start": start_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "end": end_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+
+
+valid_dict_for_time_window = composite(_valid_dict_for_time_window)
 
 
 # =============================================================================

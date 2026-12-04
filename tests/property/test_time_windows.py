@@ -25,8 +25,12 @@ from lf_releng_project_reporting.domain.time_window import TimeWindow, TimeWindo
 # =============================================================================
 
 
-@composite
-def valid_iso_datetime(draw):
+# composite() is applied as a call, not as a decorator: the basedpyright
+# hook runs without Hypothesis installed, and it treats an unresolved
+# decorator as returning the undecorated function.
+
+
+def _valid_iso_datetime(draw):
     """Generate valid ISO 8601 datetime strings."""
     # Generate a datetime between 2000-01-01 and 2030-12-31
     start = datetime(2000, 1, 1)
@@ -42,8 +46,10 @@ def valid_iso_datetime(draw):
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-@composite
-def valid_time_window(draw):
+valid_iso_datetime = composite(_valid_iso_datetime)
+
+
+def _valid_time_window(draw):
     """Generate valid TimeWindow instances."""
     # Generate window properties
     days = draw(st.integers(min_value=1, max_value=3650))  # 1 day to 10 years
@@ -69,8 +75,10 @@ def valid_time_window(draw):
     return TimeWindow(name=name, days=days, start_date=start_str, end_date=end_str)
 
 
-@composite
-def valid_time_window_stats(draw):
+valid_time_window = composite(_valid_time_window)
+
+
+def _valid_time_window_stats(draw):
     """Generate valid TimeWindowStats instances."""
     # Generate LOC changes that maintain the invariant: net = added - removed
     lines_added = draw(st.integers(min_value=0, max_value=1_000_000))
@@ -84,6 +92,9 @@ def valid_time_window_stats(draw):
         lines_net=lines_net,
         contributors=draw(st.integers(min_value=0, max_value=10_000)),
     )
+
+
+valid_time_window_stats = composite(_valid_time_window_stats)
 
 
 # =============================================================================
@@ -116,10 +127,10 @@ class TestTimeWindowProperties:
     def test_time_window_is_immutable(self, window: TimeWindow):
         """Property: TimeWindow instances are immutable (frozen dataclass)."""
         with pytest.raises(AttributeError):
-            window.days = 999
+            window.days = 999  # pyright: ignore[reportAttributeAccessIssue] frozen
 
         with pytest.raises(AttributeError):
-            window.name = "changed"
+            window.name = "changed"  # pyright: ignore[reportAttributeAccessIssue] frozen
 
     @given(valid_time_window())
     @settings(max_examples=100)

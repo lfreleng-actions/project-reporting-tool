@@ -142,6 +142,7 @@ class TestHybridExecutorContextManager:
             pass
 
         # The thread pool is shut down, so it refuses any further work
+        assert executor._thread_pool is not None
         with pytest.raises(RuntimeError):
             executor._thread_pool.submit(lambda: None)
 

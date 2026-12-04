@@ -173,6 +173,7 @@ class TestAPIResponse:
         assert response.ok is False
         assert response.data is None
         assert response.error == error
+        assert response.error is not None
         assert response.error.type == ErrorType.HTTP_CLIENT
 
     def test_response_with_list_data(self):
@@ -327,6 +328,7 @@ class TestResponseEnvelopePatterns:
 
         response = APIResponse(ok=False, error=error)
 
+        assert response.error is not None
         assert response.error.details["retry_after"] == 60
         assert "reset_time" in response.error.details
 
@@ -354,6 +356,7 @@ class TestResponseEnvelopePatterns:
 
         response = APIResponse(ok=False, error=error)
 
+        assert response.error is not None
         assert response.error.type == ErrorType.VALIDATION
         assert "field_errors" in response.error.details
 
@@ -383,6 +386,7 @@ class TestEdgeCases:
 
         response = APIResponse(ok=True, data=nested_data)
 
+        assert response.data is not None
         assert response.data["level1"]["level2"]["level3"]["level4"]["value"] == "deep"
 
     def test_error_with_empty_message(self):
@@ -398,6 +402,7 @@ class TestEdgeCases:
 
         response = APIResponse(ok=True, data=large_data)
 
+        assert response.data is not None
         assert len(response.data) == 10000
         assert response.ok is True
 
@@ -467,6 +472,7 @@ class TestIntegrationPatterns:
             if response.ok:
                 return f"Success: {response.data}"
             else:
+                assert response.error is not None
                 return f"Error: {response.error.message}"
 
         success = APIResponse(ok=True, data="result")

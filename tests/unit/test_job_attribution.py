@@ -62,8 +62,7 @@ def production_fixtures() -> dict[str, Any]:
     if fixture_path.exists():
         with open(fixture_path) as f:
             return json.load(f)
-    else:
-        pytest.skip(f"Fixture file not found: {fixture_path}")
+    raise pytest.skip.Exception(f"Fixture file not found: {fixture_path}")
 
 
 # =============================================================================

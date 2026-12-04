@@ -162,6 +162,7 @@ class TestInvalidArgumentError:
         error = InvalidArgumentError("Unknown flag: --xyz")
 
         assert error.message == "Unknown flag: --xyz"
+        assert error.suggestion is not None
         assert "--help" in error.suggestion
         assert error.doc_link == "docs/CLI_REFERENCE.md"
 
@@ -174,6 +175,7 @@ class TestAPIError:
         error = APIError("Connection timeout")
 
         assert error.message == "Connection timeout"
+        assert error.suggestion is not None
         assert "network connectivity" in error.suggestion
 
     def test_api_error_with_name(self):
@@ -192,6 +194,7 @@ class TestPermissionError:
         error = PermissionError("Access denied")
 
         assert "Access denied" in error.message
+        assert error.suggestion is not None
         assert "permissions" in error.suggestion
 
     def test_permission_error_with_path(self):
@@ -209,6 +212,7 @@ class TestDiskSpaceError:
         error = DiskSpaceError("Out of space")
 
         assert "Out of space" in error.message
+        assert error.suggestion is not None
         assert "disk space" in error.suggestion
         assert "--no-cache" in error.suggestion
 
@@ -238,6 +242,7 @@ class TestNetworkError:
         error = NetworkError("Connection refused")
 
         assert "Connection refused" in error.message
+        assert error.suggestion is not None
         assert "network connection" in error.suggestion
         assert error.doc_link is not None
 

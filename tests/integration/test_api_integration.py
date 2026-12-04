@@ -254,6 +254,8 @@ class TestAPIErrorRecovery:
                 if attempt == max_retries - 1:
                     raise
                 time.sleep(0.1)  # Brief delay between retries
+        else:
+            raise AssertionError("retry loop ended without a result")
 
         assert result == {"data": "success"}
         assert mock_client.get_data.call_count == 3
