@@ -84,15 +84,12 @@ class TestGerritJsonResponseNeverRaises:
         yield gerrit
         gerrit.close()
 
-    @pytest.mark.xfail(strict=True, reason="int digit limit raises ValueError out of the parser")
     def test_integer_over_digit_limit_returns_empty_dict(self, client):
         assert client._parse_json_response(")]}'\n" + "1" * 5000) == {}
 
-    @pytest.mark.xfail(strict=True, reason="int digit limit raises ValueError out of the parser")
     def test_object_holding_integer_over_digit_limit_returns_empty_dict(self, client):
         assert client._parse_json_response('{"a": ' + "9" * 5000 + "}") == {}
 
-    @pytest.mark.xfail(strict=True, reason="RecursionError escapes the parser")
     def test_recursion_error_returns_empty_dict(self, client, monkeypatch):
         # Python 3.13 raises RecursionError for "[" * 100_000; later
         # releases parse deeper, so force the error to test the handler.
