@@ -260,6 +260,7 @@ See [CI/CD Integration Guide](../docs/CI_CD_INTEGRATION.md) for details.
 - **Test Coverage Report** - Coverage analysis
 - **[CI/CD Integration](../docs/CI_CD_INTEGRATION.md)** - Automated testing setup
 - **Performance Tests** - Performance testing guide
+- **[Fuzzing](../docs/testing/FUZZING.md)** - Fuzz harnesses and how to run them
 
 ### Quick References
 

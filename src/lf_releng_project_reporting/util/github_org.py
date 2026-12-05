@@ -91,7 +91,7 @@ def _is_valid_github_org_name(org_name: str) -> bool:
     Validate GitHub organization name format.
 
     GitHub organization names must:
-    - Be alphanumeric with hyphens
+    - Be ASCII alphanumeric with hyphens
     - Not start or end with a hyphen
     - Be non-empty
 
@@ -118,8 +118,9 @@ def _is_valid_github_org_name(org_name: str) -> bool:
     if not org_name:
         return False
 
-    # Check for valid characters (alphanumeric and hyphen)
-    if not all(c.isalnum() or c == "-" for c in org_name):
+    # Check for valid characters (ASCII alphanumeric and hyphen);
+    # str.isalnum alone also accepts non-ASCII letters and digits
+    if not all((c.isascii() and c.isalnum()) or c == "-" for c in org_name):
         return False
 
     return not (org_name.startswith("-") or org_name.endswith("-"))

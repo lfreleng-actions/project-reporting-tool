@@ -180,6 +180,8 @@ class GerritAPIClient(BaseAPIClient):
         try:
             result = json.loads(clean_text)
             return result if isinstance(result, dict) else {}
-        except json.JSONDecodeError as e:
+        except (ValueError, RecursionError) as e:
+            # ValueError covers JSONDecodeError and integers over the
+            # interpreter's digit limit; deep nesting can recurse too far.
             self.logger.error(f"Invalid JSON response: {e}")
             return {}
