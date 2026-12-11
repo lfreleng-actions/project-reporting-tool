@@ -164,6 +164,8 @@ def test_only_harnesses_import_the_engine() -> None:
     git = shutil.which("git")
     if git is None:
         pytest.skip("git is not available")
+    # pytest.skip never returns; say so for type checkers that run without pytest
+    assert git is not None
     root = _FUZZ_DIR.parent.parent
     listed = subprocess.run(  # noqa: S603
         [git, "ls-files", "-z", "*.py"], cwd=root, capture_output=True, check=False

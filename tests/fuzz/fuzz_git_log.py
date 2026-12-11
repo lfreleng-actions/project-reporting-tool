@@ -92,13 +92,15 @@ def _parser() -> _CommitMetricsMixin:
 
 def _run_date(text: str) -> datetime.datetime | ValueError:
     try:
-        return parse_git_iso_date(text)
+        moment: datetime.datetime = parse_git_iso_date(text)
     except ValueError as error:
         return error
+    return moment
 
 
 def _run_log(text: str) -> list[dict[str, Any]]:
-    return _parser()._parse_git_log_output(text, "fuzz")
+    commits: list[dict[str, Any]] = _parser()._parse_git_log_output(text, "fuzz")
+    return commits
 
 
 def format_git_iso(moment: datetime.datetime) -> str:
