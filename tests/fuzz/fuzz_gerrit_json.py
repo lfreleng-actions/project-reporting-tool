@@ -199,7 +199,8 @@ def check_planted(planted: object, result: object, verdict: object) -> None:
 def _planted_text(reader: ByteReader, max_len: int) -> str:
     # JSON reads an escaped high surrogate followed by an escaped low one
     # as a single pair, so keep planted lone surrogates apart.
-    return reader.text(max_len, _KEY_ALPHABET).replace("\ud800\udc80", "\ud800a\udc80")
+    text: str = reader.text(max_len, _KEY_ALPHABET)
+    return text.replace("\ud800\udc80", "\ud800a\udc80")
 
 
 def _planted_value(reader: ByteReader, depth: int) -> object:
